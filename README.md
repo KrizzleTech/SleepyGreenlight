@@ -9,13 +9,15 @@ SleepyGreenlight is an unofficial fork of [Greenlight](https://github.com/unknow
 - 🖱️ **Trackpad as a mouse, always on.** No need to hold the STEAM button. Press the right trackpad to click.
 - 🖼️ **Looks right in your library.** The installer adds it to Steam with artwork and a controller layout.
 
-> **This is a beta.** Reconnecting was tested on a real Steam Deck after a short sleep and after a Wi-Fi drop. A whole night of sleep has not been tested yet.
+> Tested on a real Steam Deck: reconnecting after a short sleep and after a Wi-Fi drop. A whole night of sleep has not been tested yet.
+
+<img src="steamdeck/screenshots/library.jpg" alt="SleepyGreenlight in the Steam library in Gaming Mode, with its own artwork">
 
 | Home | Reconnecting | Pop-ups work with the controller |
 |---|---|---|
 | <img src="steamdeck/screenshots/home.jpg" alt="The list of consoles, with Start Stream selected by the controller"> | <img src="steamdeck/screenshots/reconnecting.jpg" alt="Connection lost. Reconnecting (attempt 1)"> | <img src="steamdeck/screenshots/dialog.jpg" alt="A pop-up asking whether to quit"> |
 
-<sub>Screenshots use made-up sample data.</sub>
+<sub>Screenshots use made-up sample data, including the battery level and play time.</sub>
 
 ## Install
 
@@ -118,7 +120,7 @@ node --test packages/desktop/tests/*.test.ts
 python3 -m unittest discover steamdeck    # test the installer
 ```
 
-To make a release, set the version in `packages/desktop/package.json` and push a tag with the same version, like `v0.9.0`. GitHub Actions tests, builds and publishes it.
+To make a release, set the version in `packages/desktop/package.json` and push a tag with the same version, like `v1.0.0`. GitHub Actions tests, builds and publishes it.
 
 ## Credits
 
