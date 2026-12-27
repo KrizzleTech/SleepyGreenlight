@@ -242,6 +242,7 @@
       "startingConnection": "Iniciando conexión...",
       "connectingToConsole": "Conectando con la consola...",
       "reconnecting": "Conexión perdida. Reconectando (intento {{attempt}})...",
+      "cancelHint": "Pulsa B para cancelar",
       "clientHasBeenDisconnected": "El cliente se ha desconectado."
     },
     "updater": {

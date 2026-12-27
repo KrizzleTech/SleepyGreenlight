@@ -253,6 +253,7 @@
       "startingConnection": "Rozpoczynanie połączenia...",
       "connectingToConsole": "Łączenie z konsolą...",
       "reconnecting": "Utracono połączenie. Ponowne łączenie (próba {{attempt}})...",
+      "cancelHint": "Naciśnij B, aby anulować",
       "clientHasBeenDisconnected": "Klient został rozłączony."
     },
 

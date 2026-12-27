@@ -18,6 +18,7 @@ function StreamPreload({
 }: StreamPreloadProps) {
     const { t } = useTranslation()
     const [waitingSeconds, setWaitingSeconds] = React.useState(-1)
+    const [hasController, setHasController] = React.useState(false)
     // console.log('outeffect', waitingTime, waitingSeconds)
 
     if(waitingSeconds < 0 && waitingTime > 0){
@@ -30,9 +31,14 @@ function StreamPreload({
     }
 
     React.useEffect(() => {
+        const update = () => setHasController(navigator.getGamepads().some((pad) => pad !== null))
+        update()
+        window.addEventListener('gamepadconnected', update)
+        window.addEventListener('gamepaddisconnected', update)
 
         return () => {
-
+            window.removeEventListener('gamepadconnected', update)
+            window.removeEventListener('gamepaddisconnected', update)
         }
     }, [])
 
@@ -111,6 +117,8 @@ function StreamPreload({
                         <p id="component_streamcomponent_connectionstatus">{(attempt > 0) ? t("streamWindow.reconnecting", { attempt: attempt }) : ''}</p>
 
                         <p id="component_streamcomponent_waitingtimes"></p>
+
+                        {hasController && <p id="component_streamcomponent_cancelhint">{t("streamWindow.cancelHint")}</p>}
                     </Card>
                 </div>
 

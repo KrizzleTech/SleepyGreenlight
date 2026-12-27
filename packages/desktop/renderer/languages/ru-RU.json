@@ -257,6 +257,7 @@
       "startingConnection": "Начало подключения...",
       "connectingToConsole": "Подключение к консоли...",
       "reconnecting": "Соединение потеряно. Повторное подключение (попытка {{attempt}})...",
+      "cancelHint": "Нажмите B, чтобы отменить",
       "clientHasBeenDisconnected": "Клиент был отключен."
     },
 
