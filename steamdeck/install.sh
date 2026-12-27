@@ -42,8 +42,9 @@ start_steam() {
         desktop)
             # Named like when the desktop starts Steam. Otherwise Steam counts as a part of this installer,
             # does not get its saved permissions and asks to share the screen.
+            # Not in the background: the window can close before Steam has been started.
             systemd-run --user --quiet --collect --slice=app.slice --unit="app-steam@sleepygreenlight$$.service" steam -silent 2>/dev/null \
-                || setsid steam -silent >/dev/null 2>&1 < /dev/null &
+                || { setsid steam -silent >/dev/null 2>&1 < /dev/null & sleep 1; }
             ;;
     esac
     STEAM_WAS=''
@@ -61,9 +62,15 @@ download() {
         return
     fi
 
-    say 'Downloading the newest version of SleepyGreenlight...'
+    # The address of the newest release leads to a page that ends in its version, like /releases/tag/v1.0.0
+    local version
+    version="$(curl -fsSL -o /dev/null -w '%{url_effective}' "https://github.com/$REPOSITORY/releases/latest")" \
+        || fail 'Could not reach GitHub. Check your internet connection and try again.'
+    version="${version##*/}"
+
+    say "Downloading SleepyGreenlight $version..."
     for file in "${FILES[@]}"; do
-        curl -fL --retry 3 --progress-bar -o "$WORK/$file" "https://github.com/$REPOSITORY/releases/latest/download/$file" \
+        curl -fL --retry 3 --progress-bar -o "$WORK/$file" "https://github.com/$REPOSITORY/releases/download/$version/$file" \
             || fail "Could not download $file. Check your internet connection and try again."
     done
 }
