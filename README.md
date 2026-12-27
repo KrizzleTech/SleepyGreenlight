@@ -68,7 +68,7 @@ Your settings and sign-in stay in `~/.config/SleepyGreenlight`. Delete that fold
 | Menus | D-pad or left stick | Move |
 | Menus | **A** / **B** | Select / go back |
 | Anywhere | Right trackpad | Move the mouse, press to click |
-| While reconnecting | **B** | Stop and go back to the list of consoles |
+| While loading or reconnecting | **B** | Stop and go back to the list of consoles |
 | In a game | Everything else | Goes to your Xbox |
 
 To end a stream, move the mouse with the right trackpad and click **End Stream** at the top left.
