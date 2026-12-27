@@ -216,6 +216,10 @@
     "friends": {
       "allFriendsOffline": "Todos tus amigos están desconectados"
     },
+    "dialog": {
+      "ok": "Aceptar",
+      "cancel": "Cancelar"
+    },
     "streamWindow": {
       "pageTitle": "Streaming",
       "endStreamConfirmMessage": "¿Seguro que quieres finalizar el streaming?",

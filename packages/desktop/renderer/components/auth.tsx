@@ -1,5 +1,6 @@
 import React from 'react'
 import Ipc from '../lib/ipc'
+import { confirmDialog } from '../lib/dialog'
 import Image from 'next/image'
 
 import Card from '../components/ui/card'
@@ -29,14 +30,14 @@ function Auth({
         Ipc.send('app', 'login')
     }
 
-    function logout(){
-        if(confirm(t('auth.logoutQuestion'))){
+    async function logout(){
+        if(await confirmDialog(t('auth.logoutQuestion'))){
             Ipc.send('app', 'clearData')
         }
     }
 
-    function clearData(){
-        if(confirm(t('auth.clearDataQuestion'))){
+    async function clearData(){
+        if(await confirmDialog(t('auth.clearDataQuestion'))){
             Ipc.send('app', 'clearData')
         }
     }

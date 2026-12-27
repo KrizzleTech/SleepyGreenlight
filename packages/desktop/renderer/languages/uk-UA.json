@@ -231,6 +231,10 @@
       "allFriendsOffline": "Всі ваші друзі офлайн"
     },
 
+    "dialog": {
+      "ok": "ОК",
+      "cancel": "Скасувати"
+    },
     "streamWindow": {
       "pageTitle": "Трансляція",
       "endStreamConfirmMessage": "Ви впевнені, що хочете завершити свою трансляцію?",

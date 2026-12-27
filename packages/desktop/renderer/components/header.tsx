@@ -1,6 +1,7 @@
 import React from 'react'
 import Link from 'next/link'
 import Ipc from '../lib/ipc'
+import { confirmDialog } from '../lib/dialog'
 import { useTranslation } from 'react-i18next'
 
 // import { ipcRenderer } from 'electron'
@@ -83,11 +84,11 @@ function Header({
         ));
     }
 
-    function confirmQuit() {
+    async function confirmQuit() {
         if(window.Greenlight.isWebUI() === true)
             return
 
-        if(confirm(t('header.quitQuestion'))){
+        if(await confirmDialog(t('header.quitQuestion'))){
             Ipc.send('app', 'quit')
         }
     }

@@ -2,7 +2,9 @@
 // Left and right change the value of a selected slider or dropdown.
 //
 // The selection is not the browser's focus, because the buttons of the UI remove the focus from themselves.
-// It is marked with the attribute 'data-gamepad-selected', see styles.css.
+// It is marked with the attribute 'data-gamepad-selected' and drawn as a frame on top of the page, see styles.css.
+//
+// An open dialog (components/ui/dialog.tsx) gets all input until it is closed.
 
 type Direction = 'up'|'down'|'left'|'right'
 type Rect = Pick<DOMRect, 'left'|'right'|'top'|'bottom'>
@@ -14,6 +16,8 @@ const STICK_THRESHOLD = 0.6
 const SCROLL_STEP = 150
 
 const ATTRIBUTE = 'data-gamepad-selected'
+const FRAME_ID = 'gamepad_selection'
+const FRAME_MARGIN = 5
 const SELECTOR = 'a, button:not(:disabled), input:not(:disabled), select:not(:disabled)'
 
 // Returns the index of the closest rect in the given direction, or -1.
@@ -45,8 +49,12 @@ export function findNext(from:Rect, rects:Rect[], direction:Direction):number {
     return best
 }
 
+function getDialog():HTMLElement|null {
+    return document.getElementById('component_dialog')
+}
+
 function getTargets():HTMLElement[] {
-    return Array.from(document.querySelectorAll<HTMLElement>(SELECTOR)).filter((element) => {
+    return Array.from((getDialog() ?? document).querySelectorAll<HTMLElement>(SELECTOR)).filter((element) => {
         // A button inside a link is one target
         return element.parentElement?.closest('a, button') === null
             && element.getClientRects().length > 0
@@ -54,13 +62,47 @@ function getTargets():HTMLElement[] {
     })
 }
 
-// A link has no useful size of its own when it wraps a button
-function getRect(element:HTMLElement):DOMRect {
-    return (element.querySelector('button') ?? element).getBoundingClientRect()
+// The area of an element including its content. An inline link does not cover the image, icon or button that it contains.
+function getRect(element:HTMLElement):Rect {
+    const rects = [element, ...Array.from(element.querySelectorAll('*'))]
+        .map((item) => item.getBoundingClientRect())
+        .filter((rect) => rect.width > 0 && rect.height > 0)
+
+    return {
+        left: Math.min(...rects.map((rect) => rect.left)),
+        right: Math.max(...rects.map((rect) => rect.right)),
+        top: Math.min(...rects.map((rect) => rect.top)),
+        bottom: Math.max(...rects.map((rect) => rect.bottom)),
+    }
 }
 
 function getSelected():HTMLElement|null {
     return document.querySelector<HTMLElement>('['+ATTRIBUTE+']')
+}
+
+function drawFrame(){
+    const selected = getSelected()
+    let frame = document.getElementById(FRAME_ID)
+
+    if(selected === null || selected.getClientRects().length === 0){
+        frame?.remove()
+        return
+    }
+
+    if(frame === null){
+        frame = document.createElement('div')
+        frame.id = FRAME_ID
+        document.body.appendChild(frame)
+    }
+
+    // Stay inside of the window, so all sides are visible
+    const rect = getRect(selected)
+    const left = Math.max(2, rect.left - FRAME_MARGIN)
+    const top = Math.max(2, rect.top - FRAME_MARGIN)
+    frame.style.left = left+'px'
+    frame.style.top = top+'px'
+    frame.style.width = (Math.min(window.innerWidth - 2, rect.right + FRAME_MARGIN) - left)+'px'
+    frame.style.height = (Math.min(window.innerHeight - 2, rect.bottom + FRAME_MARGIN) - top)+'px'
 }
 
 function select(element:HTMLElement|null){
@@ -69,6 +111,7 @@ function select(element:HTMLElement|null){
         element.setAttribute(ATTRIBUTE, '')
         element.scrollIntoView({ block: 'center' })
     }
+    drawFrame()
 }
 
 function selectDefault(){
@@ -133,6 +176,13 @@ function activate(){
 }
 
 function goBack(){
+    const dialog = getDialog()
+    if(dialog !== null){
+        // Cancel, or the only button
+        Array.from(dialog.querySelectorAll('button')).pop()?.click()
+        return
+    }
+
     if(! window.location.pathname.startsWith('/home')){
         window.history.back()
     }
@@ -162,14 +212,30 @@ export function startGamepadNavigation():() => void {
     let previous = readInput()
     let repeatAt = 0
     let isInUse = false
+    let lastDialog:HTMLElement|null = null
+    let selectedBeforeDialog:HTMLElement|null = null
 
     const interval = setInterval(() => {
         const input = readInput()
         const last = previous
         previous = input
 
+        const dialog = getDialog()
+        if(dialog !== lastDialog){
+            if(dialog !== null){
+                selectedBeforeDialog = (lastDialog === null) ? getSelected() : selectedBeforeDialog
+                if(isInUse || navigator.getGamepads().some((pad) => pad !== null)){
+                    selectDefault()
+                }
+            } else {
+                select(selectedBeforeDialog?.isConnected ? selectedBeforeDialog : null)
+            }
+            lastDialog = dialog
+        }
+
         // During a stream the controller belongs to the game
-        if(document.getElementById('streamComponentHolder') !== null || ! document.hasFocus()){
+        if((document.getElementById('streamComponentHolder') !== null && dialog === null) || ! document.hasFocus()){
+            select(null)
             return
         }
 
@@ -187,6 +253,7 @@ export function startGamepadNavigation():() => void {
             // The page has changed
             selectDefault()
         }
+        drawFrame()
     }, POLL_INTERVAL)
 
     const onMouseDown = (event:MouseEvent) => {

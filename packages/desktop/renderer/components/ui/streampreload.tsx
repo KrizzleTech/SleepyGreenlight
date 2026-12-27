@@ -3,6 +3,7 @@ import Loader from './loader'
 import Card from './card'
 import Button from './button'
 import { useTranslation } from 'react-i18next'
+import { confirmDialog } from '../../lib/dialog'
 
 interface StreamPreloadProps {
   onDisconnect?: () => void;
@@ -61,8 +62,8 @@ function StreamPreload({
         window.history.back()
     }
 
-    function endStream(){
-        if(confirm(t('streamWindow.endStreamConfirmMessage'))){
+    async function endStream(){
+        if(await confirmDialog(t('streamWindow.endStreamConfirmMessage'))){
             onDisconnect?.()
             window.history.back()
         }

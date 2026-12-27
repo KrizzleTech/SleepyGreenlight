@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation'
 import Header from '../components/header'
 import Footer from '../components/footer'
 import Auth from '../components/auth'
+import Dialog from '../components/ui/dialog'
 import SidebarFriends from '../components/sidebar/friends'
 import '../lib/i18n'
 import { startGamepadNavigation } from '../lib/gamepadnavigation'
@@ -153,6 +154,7 @@ export default function MyApp({ Component, pageProps }) {
                     <LanguageProvider>
                         <UserProvider>
                             {appBody}
+                            <Dialog />
                         </UserProvider>
                     </LanguageProvider>
                 </QueryClientProvider>

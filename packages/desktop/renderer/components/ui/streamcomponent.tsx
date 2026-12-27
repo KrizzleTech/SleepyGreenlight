@@ -6,6 +6,7 @@ import Loader from './loader'
 import Card from './card'
 import uPlot from 'uplot'
 import Ipc from '../../lib/ipc'
+import { confirmDialog } from '../../lib/dialog'
 import { useTranslation } from 'react-i18next'
 
 interface StreamComponentProps {
@@ -288,9 +289,14 @@ function StreamComponent({
         xPlayer.close()
     }
 
-    function endStream() {
-        if (confirm(t("streamWindow.endStreamConfirmMessage"))) {
-            document.getElementById('streamComponentHolder').innerHTML = ''
+    async function endStream() {
+        if (await confirmDialog(t("streamWindow.endStreamConfirmMessage"))) {
+            const holder = document.getElementById('streamComponentHolder')
+            if (holder === null) {
+                // The stream was closed while the question was open
+                return
+            }
+            holder.innerHTML = ''
             onLeave?.()
             onDisconnect()
             xPlayer.close()

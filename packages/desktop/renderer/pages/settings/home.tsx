@@ -4,6 +4,7 @@ import LanguageSelector from '../../components/settings/LanguageSelector'
 import Head from 'next/head'
 import Link from 'next/link'
 import Ipc from '../../lib/ipc'
+import { confirmDialog } from '../../lib/dialog'
 
 import SettingsSidebar from '../../components/settings/sidebar'
 import Image from 'next/image'
@@ -33,8 +34,8 @@ function SettingsHome() {
         }
     }, [user])
 
-    function logout(){
-        if(confirm(t('settings.about.logoutQuestion'))){
+    async function logout(){
+        if(await confirmDialog(t('settings.about.logoutQuestion'))){
             Ipc.send('app', 'clearData')
         }
     }

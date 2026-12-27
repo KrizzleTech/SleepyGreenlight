@@ -227,6 +227,10 @@
       "allFriendsOffline": "Wszyscy twoi znajomi są offline"
     },
 
+    "dialog": {
+      "ok": "Ok",
+      "cancel": "Anuluj"
+    },
     "streamWindow": {
       "pageTitle": "Strumieniowanie",
       "endStreamConfirmMessage": "Na pewno chcesz zakończyć strumień?",
