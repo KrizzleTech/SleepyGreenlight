@@ -1,113 +1,127 @@
-# Greenlight
+<p align="center"><img src="steamdeck/art/banner.png" alt="SleepyGreenlight: Xbox remote play for Steam Deck" width="100%"></p>
 
-[![Build/Desktop](https://github.com/unknownskl/greenlight/actions/workflows/build_desktop.yml/badge.svg)](https://github.com/unknownskl/greenlight/actions/workflows/build_desktop.yml)
-[![Build/Docs](https://github.com/unknownskl/greenlight/actions/workflows/build_docs.yml/badge.svg)](https://github.com/unknownskl/greenlight/actions/workflows/build_docs.yml)
+**Play your home Xbox on your Steam Deck, put the Deck to sleep whenever you like, and pick up where you left off when it wakes.**
 
-[![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=unknownskl_greenlight&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=unknownskl_greenlight)
-[![Lines of Code](https://sonarcloud.io/api/project_badges/measure?project=unknownskl_greenlight&metric=ncloc)](https://sonarcloud.io/summary/new_code?id=unknownskl_greenlight)
-[![Vulnerabilities](https://sonarcloud.io/api/project_badges/measure?project=unknownskl_greenlight&metric=vulnerabilities)](https://sonarcloud.io/summary/new_code?id=unknownskl_greenlight)
-[![Maintainability Rating](https://sonarcloud.io/api/project_badges/measure?project=unknownskl_greenlight&metric=sqale_rating)](https://sonarcloud.io/summary/new_code?id=unknownskl_greenlight)
+SleepyGreenlight is an unofficial fork of [Greenlight](https://github.com/unknownskl/greenlight), the open-source Xbox streaming app by UnknownSKL. It adds what was missing to make it feel at home on a Steam Deck:
 
-Greenlight is an open-source client for xCloud and Xbox home streaming made in Javascript and Typescript. The client is an application wrapper around [xbox-xcloud-player](https://github.com/unknownskl/xbox-xcloud-player).
-The application runs on Linux, macOS, Windows and Steam Deck.
+- 💤 **Reconnects by itself.** After sleep or a Wi-Fi drop, the stream comes back without you touching anything.
+- 🎮 **Works with the controller.** Move through the menus and pop-ups with the D-pad or left stick.
+- 🖱️ **Trackpad as a mouse, always on.** No need to hold the STEAM button. Press the right trackpad to click.
+- 🖼️ **Looks right in your library.** The installer adds it to Steam with artwork and a controller layout.
 
-_DISCLAIMER: Greenlight is not affiliated with Microsoft, Xbox or Moonlight. All rights and trademarks are property of their respective owners._
+> **This is a beta.** Reconnecting was tested on a real Steam Deck after a short sleep and after a Wi-Fi drop. A whole night of sleep has not been tested yet.
 
-## Features
+| Home | Reconnecting | Pop-ups work with the controller |
+|---|---|---|
+| <img src="steamdeck/screenshots/home.jpg" alt="The list of consoles, with Start Stream selected by the controller"> | <img src="steamdeck/screenshots/reconnecting.jpg" alt="Connection lost. Reconnecting (attempt 1)"> | <img src="steamdeck/screenshots/dialog.jpg" alt="A pop-up asking whether to quit"> |
 
-- Stream video and audio from the Xbox One and Xbox Series
-- Support for gamepad controls
-- Supports rumble on xCloud
-- Keyboard controls
-- Build-in online friends list
-
-<img src="images/main.png" width="400" /> <img src="images/stream.png" width="400" />
+<sub>Screenshots use made-up sample data.</sub>
 
 ## Install
 
-### Install from Flathub:
-[Install on Flathub](https://flathub.org/apps/details/io.github.unknownskl.greenlight)
+**Before you start:** on your Xbox, open *Settings > Devices & connections > Remote features* and turn on remote features.
 
-### Download pre-compiled binaries:
-[Latest releases can be found here](https://github.com/unknownskl/greenlight/releases).
+1. On the Deck, press **STEAM**, then choose **Power > Switch to Desktop**.
+2. Open this page in the Deck's browser and download **[Install-SleepyGreenlight.desktop](https://github.com/KrizzleTech/SleepyGreenlight/releases/latest/download/Install-SleepyGreenlight.desktop)**.
+3. Double-click the downloaded file. If the Deck asks whether to run it, choose **Execute** or **Continue**.
+4. When it says *Done!*, go back with **Return to Gaming Mode**. SleepyGreenlight is in your library under **Non-Steam**.
 
-### Compile from source
+No password is needed. Steam closes and restarts by itself during the install.
 
-See [Local development](?tab=readme-ov-file#local-development).
+<details>
+<summary>The file ends in <code>.download</code>, or nothing happens when I double-click it</summary>
 
-## Keyboard controls
+Some browsers, like Chrome, add `.download` to the name. Rename the file so that it ends in `.desktop` and try again.
 
-Keys are mapped as following by default:
+Or open **Konsole** from the application menu and paste this line:
 
-    Dpad: Keypad direction controls
-    Buttons: A, B, X, Y, Backspace (Mapped as B), Enter (Mapped as A)
-    Nexus (Xbox button): N
-    Left Bumper: [
-    Right Bumper: ]
-    Left Trigger: -
-    Right Trigger: =
-    View: V
-    Menu: M
+```bash
+curl -fsSL https://github.com/KrizzleTech/SleepyGreenlight/releases/latest/download/install.sh | bash
+```
 
-## Streaming stats
+</details>
 
-During the stream you can show debug statistics that contain extra data about the buffer queues and other information. To bring this up you can press `~` on your keyboard.
+### First start
 
-At the bottom-left you can see the status (although not always accurate). At the top-right you can find the FPS of the video and audio decoders including the latency. At the bottom-right you can find debug information about the buffer queues and other information that is useful for debugging perposes.
+Sign in with your Microsoft account. Press **STEAM + X** for the on-screen keyboard. SleepyGreenlight keeps its own settings, so you sign in once even if you already use Greenlight.
 
-When possible always provide this information with your issue, if it is related.
+### Update
 
-## Online friends list
+In Desktop Mode, double-click the same file again. Your settings, sign-in and controller layout stay as they are.
 
-The application also provides a way to see which of your friends are online. This can be useful when you want to quickly check if anyone is online to play with :)
+### Uninstall
 
-## Steam Deck Setup
+In Desktop Mode, right-click SleepyGreenlight in the application menu and choose **Uninstall**. Or run this in Konsole:
 
-This application is reported to be working on the Steam Deck with some small bugs and side-effects. You can map one of the Steam Deck back buttons to the 'N' key to simulate the Xbox button.
+```bash
+~/.local/share/SleepyGreenlight/install.sh uninstall
+```
 
-## Optional launch arguments
+Your settings and sign-in stay in `~/.config/SleepyGreenlight`. Delete that folder to remove them too.
 
-| Argument | Description |
-|----------|--------------|
-| --fullscreen | Starts the application in fullscreen |
-| --connect=<value> | Will start stream once the user is authenticated. |
+## Controls
 
-For console use `F000000000000000` format and for xCloud use `xcloud_<title>`.
+| Where | Control | What it does |
+|---|---|---|
+| Menus | D-pad or left stick | Move |
+| Menus | **A** / **B** | Select / go back |
+| Anywhere | Right trackpad | Move the mouse, press to click |
+| While reconnecting | **B** | Stop and go back to the list of consoles |
+| In a game | Everything else | Goes to your Xbox |
 
-## To close the application
+To end a stream, move the mouse with the right trackpad and click **End Stream** at the top left.
 
-Click on the Xbox logo at the top-left. It will ask you to confirm to close the window.
+## Good to know
 
-## Local Development
+- Only streams from **your own Xbox** reconnect. Cloud games (xCloud) work as they do in Greenlight.
+- It waits up to 2 minutes for the network and tries up to 6 times. If the Xbox has shut down in the meantime, start the stream again yourself.
+- If you end the stream, or the Xbox ends it, it stays ended.
+- It was made for and tested on a Steam Deck. For Windows, macOS and other devices, use the original [Greenlight](https://github.com/unknownskl/greenlight).
 
-### Requirements
+## Troubleshooting
 
-- NodeJS ([https://nodejs.org/](https://nodejs.org/))
-- Yarn ([https://yarnpkg.com/](https://yarnpkg.com/))
+| Problem | Try this |
+|---|---|
+| My Xbox is not in the list | Turn on remote features on the Xbox, and sign in with the same Microsoft account. |
+| The right trackpad does not click | In the library, open SleepyGreenlight, select the controller icon and choose the layout **SleepyGreenlight**. |
+| It is not in my library | Look under **Non-Steam**. If several people use the Deck, sign in to Steam as yourself first, then run the installer again. |
+| The artwork is missing | Restart the Deck, or run the installer again. |
+| Something else | [Open an issue here](https://github.com/KrizzleTech/SleepyGreenlight/issues). Please do not report problems of this fork to the Greenlight project. |
 
-### Steps to get up and running
+## What the installer changes
 
-Clone the repository:
+It only writes to your home folder, and it leaves an existing Greenlight alone:
 
-    git clone https://github.com/unknownskl/greenlight.git
-    cd greenlight
+- the app in `~/.local/share/SleepyGreenlight`, and an entry in the application menu
+- one entry with artwork in your Steam library (`shortcuts.vdf`)
+- one controller layout, for this app only
 
-Install dependencies:
+The two Steam files it edits are backed up next to the originals, with the ending `.backup-sleepygreenlight`. Downloads are checked against their checksums. The code is in [`steamdeck/`](steamdeck).
 
-    yarn
+## For developers
 
-Run development build:
+`main-v2` follows the original Greenlight. The features are separate commits in `packages/desktop`, so they are easy to compare or to offer to the original project. Everything about the Deck package is in `steamdeck/`.
 
-    yarn desktop dev
+```bash
+yarn install
+yarn desktop dev                          # run the app
+node --test packages/desktop/tests/*.test.ts
+python3 -m unittest discover steamdeck    # test the installer
+```
 
-Create production build:
+To make a release, set the version in `packages/desktop/package.json` and push a tag with the same version, like `v0.9.0`. GitHub Actions tests, builds and publishes it.
 
-    yarn desktop build
+## Credits
 
-## Translations
+- **[UnknownSKL](https://github.com/unknownskl) and the Greenlight contributors** made Greenlight. Nearly all of the app is their work. If you like it, [support the original project](https://github.com/sponsors/unknownskl).
+- **[iu5gal](https://github.com/iu5gal)** wrote the fix that refreshes expired Xbox sign-ins ([unknownskl/greenlight#1765](https://github.com/unknownskl/greenlight/pull/1765)), included here.
+- **[Claude](https://claude.com/claude-code)**, the AI by Anthropic, wrote the changes in this fork: the reconnecting, the controller support, the installer, the tests, the artwork and this page.
+- **[KrizzleTech](https://github.com/KrizzleTech)** had the idea, directed the work and tested it on a real Steam Deck.
 
-Want to help out with new translations? Help us on [https://poeditor.com/join/project/9SfHRQDbfN](Poeditor.com)
+The artwork uses the font [Barlow](https://github.com/jpt/barlow) (SIL Open Font License).
 
-## Changelog
+## License
 
-See [changelog](https://unknownskl.github.io/greenlight/docs/desktop/changelog).
+[MIT](LICENSE), the same as Greenlight.
+
+SleepyGreenlight is not affiliated with, endorsed by or connected to Microsoft, Xbox, Valve or Anthropic. Xbox and Steam Deck are trademarks of their owners.

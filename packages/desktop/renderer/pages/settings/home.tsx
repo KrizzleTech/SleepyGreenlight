@@ -78,12 +78,12 @@ function SettingsHome() {
                     <div style={{ textAlign: 'center' }}>
                         <Image src={ GreenlightLogo } width="100" height="100" alt="Greenlight" />
 
-                        <h2>Greenlight</h2>
+                        <h2>SleepyGreenlight</h2>
                         <p>
                             {t('settings.about.version')}: { window.Greenlight.getVersion() }<br /><br />
                             <small>{t('settings.about.website')}: <Link href="#" title={t('settings.about.websiteLinkTitle')} onClick={ () => {
-                                window.Greenlight.openExternal('https://github.com/unknownskl/greenlight')
-                            }}>github.com/unknownskl/greenlight</Link></small><br />
+                                window.Greenlight.openExternal('https://github.com/KrizzleTech/SleepyGreenlight')
+                            }}>github.com/KrizzleTech/SleepyGreenlight</Link></small><br />
                             <small>{t('authorOfLocalization')}</small>
                         </p>
                     </div>

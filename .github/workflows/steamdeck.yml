@@ -1,0 +1,70 @@
+name: Steam Deck
+
+# Tests every change. A tag like v1.0.0 also builds a release from exactly this code.
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+
+      - name: Test the installer
+        run: |
+          bash -n steamdeck/install.sh
+          python3 -m unittest discover steamdeck
+
+      - name: Install dependencies
+        run: yarn install --frozen-lockfile
+
+      - name: Lint
+        run: yarn desktop lint
+
+      - name: Test the app
+        run: node --test packages/desktop/tests/*.test.ts
+
+      - name: Check that the tag matches the version of the app
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: test "$GITHUB_REF_NAME" = "v$(node -p "require('./packages/desktop/package.json').version")"
+
+      - name: Build the AppImage
+        run: |
+          yarn desktop nextron build --no-pack
+          yarn desktop electron-builder --linux AppImage --x64 --publish never
+          steamdeck/package.sh release
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: SleepyGreenlight
+          path: release/
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: SleepyGreenlight
+          path: release/
+
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NOTES: |
+            **Install or update:** in Desktop Mode, download `Install-SleepyGreenlight.desktop` below and double-click it. See the [README](https://github.com/${{ github.repository }}#install) for details.
+        run: gh release create "$GITHUB_REF_NAME" release/* --repo "$GITHUB_REPOSITORY" --title "SleepyGreenlight $GITHUB_REF_NAME" --notes "$NOTES"

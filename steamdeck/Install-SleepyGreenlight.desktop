@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Install SleepyGreenlight
+Comment=Installs or updates SleepyGreenlight and adds it to Steam
+Icon=system-software-install
+Terminal=false
+Exec=konsole --hold -e bash -c "set -o pipefail; curl -fsSL https://github.com/KrizzleTech/SleepyGreenlight/releases/latest/download/install.sh | bash; echo; echo You can close this window."

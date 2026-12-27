@@ -1,5 +1,11 @@
-appId: com.unknownskl.greenlight
-productName: Greenlight
+appId: io.github.krizzletech.sleepygreenlight
+productName: SleepyGreenlight
+# A fixed name, so the installer always finds it
+artifactName: SleepyGreenlight.${ext}
+# The name decides where the settings are stored. A different one keeps them apart from the original Greenlight.
+extraMetadata:
+  name: sleepygreenlight
+  productName: SleepyGreenlight
 copyright: Copyright © 2021-2024 UnknownSKL
 
 directories:
@@ -52,7 +58,7 @@ linux:
   target:
     - "AppImage"
     # - "flatpak"
-    - "deb"
+    # - "deb"
     # - "pacman"
 
 # flatpak:

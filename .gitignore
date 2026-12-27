@@ -5,3 +5,5 @@ packages/docs/out
 packages/docs/.source
 dist/
 packages/pages/public
+steamdeck/__pycache__/
+/release/
