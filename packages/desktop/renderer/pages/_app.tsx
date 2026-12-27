@@ -9,6 +9,7 @@ import Footer from '../components/footer'
 import Auth from '../components/auth'
 import SidebarFriends from '../components/sidebar/friends'
 import '../lib/i18n'
+import { startGamepadNavigation } from '../lib/gamepadnavigation'
 
 import { UserProvider } from '../context/userContext'
 import { LanguageProvider } from '../context/languageContext'
@@ -100,6 +101,8 @@ export default function MyApp({ Component, pageProps }) {
                 clearInterval(authInterval)
         }
     }, [])
+
+    React.useEffect(() => startGamepadNavigation(), [])
 
     // function isStreaming(){
     //     return streamingMode

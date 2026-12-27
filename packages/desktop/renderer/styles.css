@@ -159,3 +159,11 @@ input.text:focus {
         transform: rotate(360deg);
     }
 }
+
+/* Selection of the controller, see lib/gamepadnavigation.ts */
+[data-gamepad-selected]:not(:has(button)),
+[data-gamepad-selected] button {
+    outline: 3px solid #ffffff;
+    outline-offset: 3px;
+    border-radius: 4px;
+}
