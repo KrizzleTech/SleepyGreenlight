@@ -66,5 +66,5 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           NOTES: |
-            **Install or update:** in Desktop Mode, download `Install-SleepyGreenlight.desktop` below and double-click it. See the [README](https://github.com/${{ github.repository }}#install) for details.
+            To install or update: in Desktop Mode, download Install-SleepyGreenlight.desktop and double-click it. Details: https://github.com/${{ github.repository }}#install
         run: gh release create "$GITHUB_REF_NAME" release/* --repo "$GITHUB_REPOSITORY" --title "SleepyGreenlight $GITHUB_REF_NAME" --notes "$NOTES"
