@@ -1,4 +1,4 @@
-import { app as ElectronApp, BrowserWindow, dialog } from 'electron'
+import { app as ElectronApp, BrowserWindow, dialog, powerMonitor } from 'electron'
 import serve from 'electron-serve'
 import Store from 'electron-store'
 import Debug from 'debug'
@@ -128,6 +128,15 @@ export default class Application {
             this.log('electron', __filename+'[loadApplicationDefaults()] Electron has been fully loaded. Ready to open windows')
 
             this.openMainWindow()
+
+            // Let the UI know when the computer wakes up, so a running stream can be reconnected
+            powerMonitor.on('suspend', () => this.log('electron', __filename+'[loadApplicationDefaults()] System is going to sleep'))
+            powerMonitor.on('resume', () => {
+                this.log('electron', __filename+'[loadApplicationDefaults()] System woke up')
+                if(this._mainWindow !== undefined){
+                    this._ipc._channels.streaming.send('streaming', { action: 'onSystemResume', id: 0, data: {} })
+                }
+            })
 
             // Check authentication
             if(! this._authentication.checkAuthentication()){

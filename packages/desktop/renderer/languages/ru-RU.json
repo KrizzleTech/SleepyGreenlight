@@ -252,6 +252,7 @@
       "itsTakingALittleLonger": "Это занимает немного больше времени.. Ваша трансляция может скоро начаться.",
       "startingConnection": "Начало подключения...",
       "connectingToConsole": "Подключение к консоли...",
+      "reconnecting": "Соединение потеряно. Повторное подключение (попытка {{attempt}})...",
       "clientHasBeenDisconnected": "Клиент был отключен."
     },
 

@@ -10,12 +10,14 @@ import { useTranslation } from 'react-i18next'
 
 interface StreamComponentProps {
     onDisconnect?: () => void;
+    onLeave?: () => void;
     onMenu?: () => void;
     xPlayer: xPlayer;
 }
 
 function StreamComponent({
     onDisconnect,
+    onLeave,
     onMenu,
     xPlayer,
 }: StreamComponentProps) {
@@ -280,6 +282,7 @@ function StreamComponent({
     }
 
     function streamDisconnect() {
+        onLeave?.()
         document.getElementById('streamComponentHolder').innerHTML = ''
 
         xPlayer.close()
@@ -288,6 +291,7 @@ function StreamComponent({
     function endStream() {
         if (confirm(t("streamWindow.endStreamConfirmMessage"))) {
             document.getElementById('streamComponentHolder').innerHTML = ''
+            onLeave?.()
             onDisconnect()
             xPlayer.close()
         }

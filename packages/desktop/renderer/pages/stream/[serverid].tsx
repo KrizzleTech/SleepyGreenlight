@@ -7,19 +7,36 @@ import { useSettings } from '../../context/userContext'
 import StreamComponent from '../../components/ui/streamcomponent'
 import StreamPreload from '../../components/ui/streampreload'
 import Ipc from '../../lib/ipc'
+import StreamRecovery from '../../lib/streamrecovery'
+import { isReceiving, watchConnection } from '../../lib/connectionhealth'
+import { onWake } from '../../lib/wakemonitor'
 import { useTranslation } from 'react-i18next'
 
-function Stream() {
+interface StreamProps {
+    recovery: StreamRecovery;
+    run: number;
+    attempt: number;
+}
+
+function Stream({ recovery, run, attempt }: StreamProps) {
     const router = useRouter()
     const { settings } = useSettings()
     const { t } = useTranslation()
 
     let streamStateInterval
     let keepaliveInterval
+    let stopWatching
 
     const [xPlayer, setxPlayer] = React.useState(undefined)
     const [sessionId, setSessionId] = React.useState('')
     const [queueTime, setQueueTime] = React.useState(0)
+
+    // While reconnecting, a failed attempt is retried instead of shown
+    function showError(message:string, error:any){
+        if(recovery.startFailed(run, error) === false){
+            alert(message)
+        }
+    }
 
     React.useEffect(() => {
         // Detect stream type and title / server id
@@ -33,6 +50,7 @@ function Stream() {
         if(xPlayer !== undefined){
             document.getElementById('streamComponentHolder').innerHTML = '<div id="streamComponent" class="size_'+settings.video_size+'"></div>'
             xPlayer.bind()
+            stopWatching = watchConnection(xPlayer._webrtcClient, () => recovery.connectionLost(run))
 
             // Set bitrates & video codec profiles
             if((streamType === 'cloud') ? settings.xcloud_bitrate : settings.xhome_bitrate > 0){
@@ -87,17 +105,21 @@ function Stream() {
 
                     }).catch((error) => {
                         console.log('ICE Exchange error:', error)
-                        alert(t('errors.ICEExchangeError') + ' ' + JSON.stringify(error))
+                        showError(t('errors.ICEExchangeError') + ' ' + JSON.stringify(error), error)
                     })
 
                 }).catch((error) => {
                     console.log('SDP Exchange error:', error)
-                    alert(t('errors.SDPExchangeError') + ' ' + JSON.stringify(error))
+                    showError(t('errors.SDPExchangeError') + ' ' + JSON.stringify(error), error)
                 })
             })
 
             xPlayer.getEventBus().on('connectionstate', (event) => {
                 console.log('connectionstate changed:', event)
+
+                if(event.state === 'connected'){
+                    recovery.connected(run, () => isReceiving(xPlayer._webrtcClient))
+                }
 
                 const connStatus = document.getElementById('component_streamcomponent_connectionstatus')
                 if(connStatus !== null){
@@ -132,12 +154,12 @@ function Stream() {
                     } else if(event.state === 'connecting'){
                         connStatus.innerText = t('streamWindow.connectingToConsole')
 
-                    } else if(event.state === 'closed') {
-                        // Client has been disconnected. Lets return to home.
-                        // xPlayer.close()
-                        console.log('Client has been disconnected. Returning to prev page.')
-                        window.history.back()
                     }
+                }
+
+                if(event.state === 'closed'){
+                    // Client has been disconnected. Return to the previous page, or reconnect if this was not intended.
+                    recovery.connectionClosed(run)
                 }
             })
         } else if(sessionId === '') {
@@ -148,10 +170,11 @@ function Stream() {
                 target: serverId,
             }).then((result:string) => {
                 console.log('StartStream session:', result)
+                recovery.sessionStarted(run, result)
                 setSessionId(result)
 
             }).catch((error) => {
-                alert(t('errors.failedToStartStream') + '\n' + JSON.stringify(error))
+                showError(t('errors.failedToStartStream') + '\n' + JSON.stringify(error), error)
             })
         } else {
 
@@ -186,6 +209,11 @@ function Stream() {
                             // Error
                             clearInterval(streamStateInterval)
 
+                            if(attempt > 0){
+                                recovery.startFailed(run, session.errorDetails)
+                                break
+                            }
+
                             if(session.errorDetails.code === 'WNSError' && session.errorDetails.message.includes('WaitingForServerToRegister')){
                                 // Detected the "WaitingForServerToRegister" error. This means the console is not connected to the xbox servers
                                 alert(t('errors.unableToStartStreamSession') + '\n\n' + t('errors.streamErrorResult') + ' ' + session.state + '\n' + t('errors.details') + ' [' + session.errorDetails.code + '] ' + session.errorDetails.message)
@@ -210,13 +238,17 @@ function Stream() {
                     }
 
                 }).catch((error) => {
-                    alert(t('errors.failedToGetPlayerState') + '\n' + JSON.stringify(error))
+                    showError(t('errors.failedToGetPlayerState') + '\n' + JSON.stringify(error), error)
                 })
             }, 1000)
         }
 
         // Modal window
         return () => {
+            if(stopWatching){
+                stopWatching()
+            }
+
             if(xPlayer !== undefined){
                 xPlayer.close()
             }
@@ -256,15 +288,60 @@ function Stream() {
 
             { (xPlayer !== undefined) ? <StreamComponent onDisconnect={ () => {
                 onDisconnect()
+            }} onLeave={ () => {
+                recovery.userLeaving()
             }} onMenu={ () => {
                 gamepadSend('nexus')
             } } xPlayer={ xPlayer }></StreamComponent> : (queueTime > 0) ?<StreamPreload onDisconnect={ () => {
                 onDisconnect()
-            }} waitingTime={ queueTime }></StreamPreload> : <StreamPreload onDisconnect={ () => {
+            }} waitingTime={ queueTime }></StreamPreload> : <StreamPreload attempt={ attempt } onDisconnect={ () => {
                 onDisconnect()
             }}></StreamPreload> }
         </React.Fragment>
     )
 }
 
-export default Stream
+// Rendering Stream again closes its player, so it must not be updated by changes in the page around it.
+const MemoizedStream = React.memo(Stream)
+
+function StreamPage() {
+    const router = useRouter()
+    const { t } = useTranslation()
+    const [view, setView] = React.useState({ isConnecting: false, run: 0, attempt: 0 })
+
+    const translate = React.useRef(t)
+    translate.current = t
+
+    // Only home streams can be started again. A cloud session would lose the running game.
+    const [recovery] = React.useState(() => new StreamRecovery({
+        showConnecting: (attempt) => setView({ isConnecting: true, run: -1, attempt: attempt }),
+        startStream: (run, attempt) => setView({ isConnecting: false, run: run, attempt: attempt }),
+        stopSession: (sessionId) => Ipc.send('streaming', 'stopStream', { sessionId: sessionId }),
+        isOnline: () => navigator.onLine,
+        leave: (error) => {
+            console.log('Client has been disconnected. Returning to prev page.')
+            window.history.back()
+
+            if(error !== undefined){
+                alert(translate.current('errors.failedToStartStream') + '\n' + JSON.stringify(error))
+            }
+        },
+    }, ! String(router.query.serverid).startsWith('xcloud')))
+
+    React.useEffect(() => {
+        const onOffline = () => recovery.networkLost()
+        window.addEventListener('offline', onOffline)
+        const removeWakeListener = onWake(() => recovery.woke())
+
+        return () => {
+            window.removeEventListener('offline', onOffline)
+            removeWakeListener()
+            recovery.dispose()
+        }
+    }, [])
+
+    return (view.isConnecting === true) ? <StreamPreload attempt={ view.attempt }></StreamPreload> :
+        <MemoizedStream key={ view.run } recovery={ recovery } run={ view.run } attempt={ view.attempt }></MemoizedStream>
+}
+
+export default StreamPage

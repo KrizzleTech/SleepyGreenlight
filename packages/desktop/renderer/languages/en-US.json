@@ -252,6 +252,7 @@
       "itsTakingALittleLonger": "It's taking a little longer.. Your stream may start soon.",
       "startingConnection": "Starting connection...",
       "connectingToConsole": "Connecting to console...",
+      "reconnecting": "Connection lost. Reconnecting (attempt {{attempt}})...",
       "clientHasBeenDisconnected": "The client has been disconnected."
     },
 

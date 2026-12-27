@@ -7,11 +7,13 @@ import { useTranslation } from 'react-i18next'
 interface StreamPreloadProps {
   onDisconnect?: () => void;
   waitingTime?: number;
+  attempt?: number;
 }
 
 function StreamPreload({
     onDisconnect,
     waitingTime = 0,
+    attempt = 0,
 }: StreamPreloadProps) {
     const { t } = useTranslation()
     const [waitingSeconds, setWaitingSeconds] = React.useState(-1)
@@ -61,7 +63,7 @@ function StreamPreload({
 
     function endStream(){
         if(confirm(t('streamWindow.endStreamConfirmMessage'))){
-            onDisconnect()
+            onDisconnect?.()
             window.history.back()
         }
     }
@@ -105,7 +107,7 @@ function StreamPreload({
                         <Loader></Loader>
 
                         <p>{t("streamWindow.gettingStreamReadyMessage")}</p>
-                        <p id="component_streamcomponent_connectionstatus"></p>
+                        <p id="component_streamcomponent_connectionstatus">{(attempt > 0) ? t("streamWindow.reconnecting", { attempt: attempt }) : ''}</p>
 
                         <p id="component_streamcomponent_waitingtimes"></p>
                     </Card>
