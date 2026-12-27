@@ -13,6 +13,7 @@ import xCloudApi from './helpers/xcloudapi'
 import pkg from '../package.json'
 
 import i18n from 'i18next';
+import { initI18n } from './helpers/i18n'
 
 interface startupFlags {
     fullscreen:boolean;
@@ -58,6 +59,7 @@ export default class Application {
         ElectronApp.commandLine.appendSwitch('enable-zero-copy')
 
         this.readStartupFlags()
+        initI18n((this._store.get('settings', {}) as any).language)
         this.loadApplicationDefaults()
 
         // ElectronApp.removeAsDefaultProtocolClient('ms-xal-public-beta-000000004c20a908')
