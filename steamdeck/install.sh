@@ -39,7 +39,12 @@ stop_steam() {
 start_steam() {
     case "$STEAM_WAS" in
         gaming) systemctl --user start steam-launcher.service ;;
-        desktop) setsid steam -silent >/dev/null 2>&1 < /dev/null & ;;
+        desktop)
+            # Named like when the desktop starts Steam. Otherwise Steam counts as a part of this installer,
+            # does not get its saved permissions and asks to share the screen.
+            systemd-run --user --quiet --collect --slice=app.slice --unit="app-steam@sleepygreenlight$$.service" steam -silent 2>/dev/null \
+                || setsid steam -silent >/dev/null 2>&1 < /dev/null &
+            ;;
     esac
     STEAM_WAS=''
 }

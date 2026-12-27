@@ -23,17 +23,19 @@ SleepyGreenlight is an unofficial fork of [Greenlight](https://github.com/unknow
 
 1. On the Deck, press **STEAM**, then choose **Power > Switch to Desktop**.
 2. Open this page in the Deck's browser and download **[Install-SleepyGreenlight.desktop](https://github.com/KrizzleTech/SleepyGreenlight/releases/latest/download/Install-SleepyGreenlight.desktop)**.
-3. Double-click the downloaded file. If the Deck asks whether to run it, choose **Execute** or **Continue**.
+3. **Do not open the file from the browser.** Open the file manager (the folder icon in the taskbar), go to **Downloads** and double-click the file there. If the Deck asks whether to run it, choose **Execute** or **Continue**.
 4. When it says *Done!*, go back with **Return to Gaming Mode**. SleepyGreenlight is in your library under **Non-Steam**.
 
 No password is needed. Steam closes and restarts by itself during the install.
 
 <details>
-<summary>The file ends in <code>.download</code>, or nothing happens when I double-click it</summary>
+<summary>It asks me to choose an application, the file ends in <code>.download</code>, or nothing happens</summary>
 
-Some browsers, like Chrome, add `.download` to the name. Rename the file so that it ends in `.desktop` and try again.
+**It asks to choose an application:** the file was opened from the browser. Choose **Cancel**, and open it from **Downloads** in the file manager instead.
 
-Or open **Konsole** from the application menu and paste this line:
+**It ends in `.download`:** some browsers add this to the name. Rename the file so that it ends in `.desktop` and try again.
+
+**Nothing happens:** open **Konsole** from the application menu and paste this line:
 
 ```bash
 curl -fsSL https://github.com/KrizzleTech/SleepyGreenlight/releases/latest/download/install.sh | bash
