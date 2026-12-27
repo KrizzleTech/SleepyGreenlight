@@ -47,7 +47,7 @@ curl -fsSL https://github.com/KrizzleTech/SleepyGreenlight/releases/latest/downl
 
 You sign in on your phone or computer, so there is nothing to type on the Deck:
 
-1. Open SleepyGreenlight and choose **Login**. A message shows a short code.
+1. Open SleepyGreenlight. A message with a short code appears.
 2. On your phone or computer, open **[microsoft.com/link](https://www.microsoft.com/link)** and enter the code.
 3. Sign in with the Microsoft account that you use on your Xbox.
 4. Back on the Deck, close the message: move the mouse to **Ok** with the right trackpad and press the trackpad. Your Xbox appears after a moment.
