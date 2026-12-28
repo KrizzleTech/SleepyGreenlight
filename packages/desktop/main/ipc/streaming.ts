@@ -79,6 +79,10 @@ export default class IpcStreaming extends IpcBase {
         })
     }
 
+    isReachable(){
+        return this._streamManager.isReachable()
+    }
+
     activeSessions(){
         return this._streamManager.getActiveSessions()
     }

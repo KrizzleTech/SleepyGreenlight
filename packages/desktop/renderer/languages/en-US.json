@@ -257,6 +257,7 @@
       "startingConnection": "Starting connection...",
       "connectingToConsole": "Connecting to console...",
       "reconnecting": "Connection lost. Reconnecting (attempt {{attempt}})...",
+      "waitingForNetwork": "Waiting for the network...",
       "cancelHint": "Press B to cancel",
       "clientHasBeenDisconnected": "The client has been disconnected."
     },

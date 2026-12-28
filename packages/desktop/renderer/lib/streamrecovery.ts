@@ -12,7 +12,12 @@ export interface StreamRecoveryHost {
     stopSession: (sessionId:string) => Promise<unknown>;
     // Leave the stream page. error is set when all attempts failed.
     leave: (error?:unknown) => void;
+    // What the system reports. Can still be true just after a wake, when the Wi-Fi is not connected yet.
     isOnline: () => boolean;
+    // Tries a real connection.
+    isReachable: () => Promise<boolean>;
+    // The network is not back yet. Called once per attempt.
+    waitingForNetwork: (attempt:number) => void;
 }
 
 export const MAX_ATTEMPTS = 6
@@ -24,6 +29,8 @@ export const STOP_TIMEOUT = 5*1000
 // How long to look for the cause of a closed connection
 export const CLOSE_GRACE = 2000
 export const CLOCK_JUMP = 5*1000
+// A connection that closes this soon after a wake was broken by the sleep, it was not ended by the console
+export const WAKE_WINDOW = 60*1000
 
 export default class StreamRecovery {
 
@@ -33,6 +40,7 @@ export default class StreamRecovery {
     _phase:'starting'|'streaming'|'closed'|'reconnecting'|'ended' = 'starting'
     _run = 0
     _attempt = 0
+    _lastWake = 0
     _hasStreamed = false
     _isUserLeaving = false
     _timer:ReturnType<typeof setTimeout>|undefined
@@ -95,16 +103,26 @@ export default class StreamRecovery {
         // Wait a moment to tell that apart from a stream that was ended by the console.
         const closedAt = Date.now()
         const wasOnline = this._host.isOnline()
-        this._newRun('closed')
+        const hasJustWoken = closedAt - this._lastWake < WAKE_WINDOW
+        const closedRun = this._newRun('closed')
         this._host.showConnecting(0)
 
         this._timer = setTimeout(() => {
             const hasSlept = Date.now() - closedAt > CLOSE_GRACE + CLOCK_JUMP
-            if(hasSlept || ! wasOnline || ! this._host.isOnline()){
+            if(hasSlept || hasJustWoken || ! wasOnline || ! this._host.isOnline()){
                 this._reconnect('connection closed by sleep or network loss')
-            } else {
-                this._end()
+                return
             }
+            this._isReachable().then((isReachable) => {
+                if(this._isStale(closedRun)){
+                    return
+                }
+                if(isReachable){
+                    this._end()
+                } else {
+                    this._reconnect('connection closed, network not reachable')
+                }
+            })
         }, CLOSE_GRACE)
     }
 
@@ -139,6 +157,7 @@ export default class StreamRecovery {
         if(! this._isEnabled || this._phase === 'ended' || this._isUserLeaving){
             return
         }
+        this._lastWake = Date.now()
 
         if(this._phase !== 'streaming'){
             // Whatever was in progress is not going to finish. Start over, with all attempts available.
@@ -196,21 +215,35 @@ export default class StreamRecovery {
         }
 
         this._host.showConnecting(this._attempt)
-        this._timer = setTimeout(() => this._waitForNetwork(run, Date.now()), RETRY_DELAYS[this._attempt - 1])
+        this._timer = setTimeout(() => this._waitForNetwork(run), RETRY_DELAYS[this._attempt - 1])
     }
 
-    _waitForNetwork(run:number, since:number){
-        if(this._isStale(run)){
-            return
-        }
+    _isReachable():Promise<boolean> {
+        return this._host.isOnline() ? this._host.isReachable().catch(() => false) : Promise.resolve(false)
+    }
 
-        if(this._host.isOnline()){
-            this._stopOldSessions().then(() => this._start(run))
-        } else if(Date.now() - since > NETWORK_TIMEOUT){
-            this._end('No network connection')
-        } else {
-            this._timer = setTimeout(() => this._waitForNetwork(run, since), NETWORK_POLL)
-        }
+    // An attempt only starts when the network works, so a slow Wi-Fi does not use up the attempts.
+    // waited is the time spent awake. The clock can not be used for the limit as a whole: the wait often starts just before
+    // the computer sleeps, and would be over at the moment it wakes up.
+    _waitForNetwork(run:number, waited = 0){
+        const checkedAt = Date.now()
+        this._isReachable().then((isReachable) => {
+            if(this._isStale(run)){
+                return
+            }
+
+            if(isReachable){
+                this._stopOldSessions().then(() => this._start(run))
+            } else if(waited > NETWORK_TIMEOUT){
+                this._end('No network connection')
+            } else {
+                if(waited === 0){
+                    this._host.waitingForNetwork(this._attempt)
+                }
+                const checkTime = Math.min(Math.max(Date.now() - checkedAt, 0), CLOCK_JUMP)
+                this._timer = setTimeout(() => this._waitForNetwork(run, waited + checkTime + NETWORK_POLL), NETWORK_POLL)
+            }
+        })
     }
 
     _stopOldSessions():Promise<unknown> {

@@ -9,12 +9,14 @@ interface StreamPreloadProps {
   onDisconnect?: () => void;
   waitingTime?: number;
   attempt?: number;
+  isWaitingForNetwork?: boolean;
 }
 
 function StreamPreload({
     onDisconnect,
     waitingTime = 0,
     attempt = 0,
+    isWaitingForNetwork = false,
 }: StreamPreloadProps) {
     const { t } = useTranslation()
     const [waitingSeconds, setWaitingSeconds] = React.useState(-1)
@@ -114,7 +116,7 @@ function StreamPreload({
                         <Loader></Loader>
 
                         <p>{t("streamWindow.gettingStreamReadyMessage")}</p>
-                        <p id="component_streamcomponent_connectionstatus">{(attempt > 0) ? t("streamWindow.reconnecting", { attempt: attempt }) : ''}</p>
+                        <p id="component_streamcomponent_connectionstatus">{isWaitingForNetwork ? t("streamWindow.waitingForNetwork") : (attempt > 0) ? t("streamWindow.reconnecting", { attempt: attempt }) : ''}</p>
 
                         <p id="component_streamcomponent_waitingtimes"></p>
 

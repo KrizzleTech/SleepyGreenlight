@@ -1,5 +1,6 @@
 import Application from '../application'
 import xCloudApi, { playResult } from './xcloudapi'
+import { canConnect } from './reachability'
 
 interface streamSession {
     id: string;
@@ -31,6 +32,12 @@ export default class StreamManager {
         } else {
             return this._application._xCloudApi
         }
+    }
+
+    // True if the server that starts home streams can be reached.
+    isReachable():Promise<boolean> {
+        const api = this.getApi('home')
+        return (api === undefined) ? Promise.resolve(false) : canConnect(api._host)
     }
 
     getSession(sessionId:string):streamSession {

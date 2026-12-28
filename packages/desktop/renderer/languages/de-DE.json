@@ -242,6 +242,7 @@
       "startingConnection": "Verbindungsaufbau...",
       "connectingToConsole": "Verbinde mit Konsole...",
       "reconnecting": "Verbindung verloren. Verbinde erneut (Versuch {{attempt}})...",
+      "waitingForNetwork": "Warte auf die Netzwerkverbindung...",
       "cancelHint": "Drücke B zum Abbrechen",
       "clientHasBeenDisconnected": "Der Client wurde getrennt."
     },

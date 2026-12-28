@@ -307,17 +307,19 @@ const MemoizedStream = React.memo(Stream)
 function StreamPage() {
     const router = useRouter()
     const { t } = useTranslation()
-    const [view, setView] = React.useState({ isConnecting: false, run: 0, attempt: 0 })
+    const [view, setView] = React.useState({ isConnecting: false, run: 0, attempt: 0, isWaiting: false })
 
     const translate = React.useRef(t)
     translate.current = t
 
     // Only home streams can be started again. A cloud session would lose the running game.
     const [recovery] = React.useState(() => new StreamRecovery({
-        showConnecting: (attempt) => setView({ isConnecting: true, run: -1, attempt: attempt }),
-        startStream: (run, attempt) => setView({ isConnecting: false, run: run, attempt: attempt }),
+        showConnecting: (attempt) => setView({ isConnecting: true, run: -1, attempt: attempt, isWaiting: false }),
+        waitingForNetwork: (attempt) => setView({ isConnecting: true, run: -1, attempt: attempt, isWaiting: true }),
+        startStream: (run, attempt) => setView({ isConnecting: false, run: run, attempt: attempt, isWaiting: false }),
         stopSession: (sessionId) => Ipc.send('streaming', 'stopStream', { sessionId: sessionId }),
         isOnline: () => navigator.onLine,
+        isReachable: () => Ipc.send('streaming', 'isReachable') as Promise<boolean>,
         leave: (error) => {
             console.log('Client has been disconnected. Returning to prev page.')
             window.history.back()
@@ -340,7 +342,7 @@ function StreamPage() {
         }
     }, [])
 
-    return (view.isConnecting === true) ? <StreamPreload attempt={ view.attempt }></StreamPreload> :
+    return (view.isConnecting === true) ? <StreamPreload attempt={ view.attempt } isWaitingForNetwork={ view.isWaiting }></StreamPreload> :
         <MemoizedStream key={ view.run } recovery={ recovery } run={ view.run } attempt={ view.attempt }></MemoizedStream>
 }
 

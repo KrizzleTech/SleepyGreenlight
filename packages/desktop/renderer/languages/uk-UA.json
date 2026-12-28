@@ -257,6 +257,7 @@
       "startingConnection": "Початок підключення...",
       "connectingToConsole": "Підключення до консолі...",
       "reconnecting": "З'єднання втрачено. Повторне підключення (спроба {{attempt}})...",
+      "waitingForNetwork": "Очікування підключення до мережі...",
       "cancelHint": "Натисніть B, щоб скасувати",
       "clientHasBeenDisconnected": "Клієнт був відключений."
     },
