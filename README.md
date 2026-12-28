@@ -85,7 +85,7 @@ To end a stream, move the mouse with the right trackpad and click **End Stream**
 ## Good to know
 
 - Only streams from **your own Xbox** reconnect. Cloud games (xCloud) work as they do in Greenlight.
-- It waits up to 2 minutes for the network and tries up to 6 times. If the Xbox has shut down in the meantime, start the stream again yourself.
+- After waking up, it waits up to 2 minutes for the network and tries up to 6 times. If the Xbox has shut down in the meantime, start the stream again yourself.
 - If you end the stream, or the Xbox ends it, it stays ended.
 - It was made for and tested on a Steam Deck. For Windows, macOS and other devices, use the original [Greenlight](https://github.com/unknownskl/greenlight).
 
