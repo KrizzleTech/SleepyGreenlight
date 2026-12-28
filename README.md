@@ -9,7 +9,7 @@ SleepyGreenlight is an unofficial fork of [Greenlight](https://github.com/unknow
 - 🖱️ **Trackpad as a mouse, always on.** No need to hold the STEAM button. Press the right trackpad to click.
 - 🖼️ **Looks right in your library.** The installer adds it to Steam with artwork and a controller layout.
 
-> Tested on a real Steam Deck: reconnecting after a short sleep and after a Wi-Fi drop. A whole night of sleep has not been tested yet.
+> Tested on a real Steam Deck: reconnecting after a short sleep, after a whole night of sleep and after a Wi-Fi drop.
 
 <img src="steamdeck/screenshots/library.jpg" alt="SleepyGreenlight in the Steam library in Gaming Mode, with its own artwork">
 
