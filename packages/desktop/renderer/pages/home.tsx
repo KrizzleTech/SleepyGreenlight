@@ -2,6 +2,7 @@ import React from 'react'
 import Head from 'next/head'
 import Link from 'next/link'
 import Image from 'next/image'
+import pkg from '../../package.json'
 import Ipc from '../lib/ipc'
 import { useQuery } from 'react-query'
 import { useTranslation } from 'react-i18next'
@@ -80,6 +81,14 @@ function Home() {
                 }
             </div>
 
+            <p className='grey' style={{
+                position: 'fixed',
+                bottom: 10,
+                left: 20,
+                margin: 0,
+                fontSize: 14,
+                pointerEvents: 'none',
+            }}>SleepyGreenlight v{pkg.version}</p>
         </React.Fragment>
     )
 }
